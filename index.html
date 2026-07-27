@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Programme interactif détaillé — Course Royale de Versailles</title>
+<style>
+:root {
+  --bg:#f4f6f8; --card:#fff; --text:#182230; --muted:#667085;
+  --accent:#6c4bf4; --accent2:#21a179; --border:#e4e7ec;
+  --soft:#f8f7ff; --warning:#fff8e8; --shadow:0 10px 28px rgba(30,40,60,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#1f2343,#6c4bf4);color:#fff;padding:30px 18px 38px}
+.header-inner{max-width:1180px;margin:auto}
+h1{margin:0 0 8px;font-size:clamp(1.8rem,4vw,3rem)}
+.subtitle{max-width:860px;line-height:1.55;opacity:.92}
+main{max-width:1180px;margin:-20px auto 50px;padding:0 16px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat,.progress-card,.week-card,.info-card,.exercise-help{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+.stat{padding:16px}.stat strong{display:block;font-size:1.7rem;margin-top:4px}
+.progress-card{padding:16px;margin-bottom:18px}
+.progress-bar{height:14px;background:#e8eaf0;border-radius:999px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s ease}
+.toolbar,.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+button,select,input[type="search"]{border:1px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:10px 13px;font:inherit}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:#b42318}
+.tab.active{background:var(--text);color:#fff;border-color:var(--text)}
+.week-card{padding:18px;margin-bottom:18px}
+.week-card.current{outline:3px solid rgba(108,75,244,.18)}
+.week-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:15px}
+.week-head h2{margin:0 0 4px}.week-goal{color:var(--muted);margin-top:6px}
+.badge{background:#efeafd;color:#5137bf;padding:7px 10px;border-radius:999px;font-size:.82rem;white-space:nowrap}
+.days{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.day-card{border:1px solid var(--border);border-radius:15px;padding:14px;background:#fff}
+.day-card.done{background:#effaf6;border-color:#b7e4d4}
+.day-card.full{grid-column:1/-1}
+.day-title{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.day-title label{display:flex;gap:9px;font-weight:800;line-height:1.35}
+.day-title small{color:var(--muted)}
+.steps{margin:12px 0 0;padding-left:21px;line-height:1.5}
+.steps li{margin:6px 0}
+.exercise-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.exercise{padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--soft)}
+.exercise strong{display:block}
+.notes{width:100%;min-height:64px;resize:vertical;border:1px solid var(--border);border-radius:9px;padding:9px;font:inherit;margin-top:12px}
+.info-card{padding:18px;margin-bottom:16px}
+.tip{background:var(--warning);border:1px solid #efdfa9;border-radius:13px;padding:14px;line-height:1.55}
+.hidden{display:none!important}
+.footer-note{color:var(--muted);font-size:.9rem;line-height:1.5;margin-top:20px}
+
+.exercise-help{padding:16px;margin-bottom:14px}
+.exercise-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.exercise-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.exercise-card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.exercise-card-top{display:grid;grid-template-columns:240px 1fr;gap:14px;align-items:start}
+.exercise-svg{width:100%;height:auto;display:block}
+.exercise-copy h3{margin:6px 0 8px;font-size:1.1rem}
+.exercise-copy p{margin:8px 0;line-height:1.55}
+.exercise-category{display:inline-block;background:#efeafd;color:#5137bf;padding:5px 9px;border-radius:999px;font-size:.8rem}
+
+@media(max-width:980px){.exercise-card-top{grid-template-columns:1fr}}
+@media(max-width:820px){.summary{grid-template-columns:1fr 1fr}.days{grid-template-columns:1fr}.day-card.full{grid-column:auto}.exercise-list{grid-template-columns:1fr}.exercise-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.summary{grid-template-columns:1fr}.week-head{flex-direction:column}.badge{white-space:normal}}
+@media print{.toolbar,.tabs,.notes,.exercise-help{display:none!important}body{background:#fff}main{margin-top:0}.week-card,.info-card,.stat,.progress-card,.exercise-card{box-shadow:none;break-inside:avoid}}
+
+/* Fiches d'exercices sans dessins */
+.exercise-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px;
+}
+.exercise-card{
+  padding:18px;
+}
+.exercise-card-top,
+.exercise-svg{
+  display:none !important;
+}
+.exercise-card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+.exercise-card-header h3{
+  margin:7px 0 0;
+  font-size:1.28rem;
+}
+.instruction-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  margin-top:14px;
+}
+.instruction-block{
+  background:#f8f9fc;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:13px;
+}
+.instruction-block h4{
+  margin:0 0 7px;
+  font-size:.96rem;
+  color:#344054;
+}
+.instruction-block p{
+  margin:0;
+  line-height:1.55;
+}
+.warning-block{
+  background:#fff7ed;
+  border-color:#fed7aa;
+}
+.technique-check{
+  margin-top:12px;
+  padding:12px 14px;
+  border-radius:12px;
+  background:#effaf6;
+  border:1px solid #b7e4d4;
+  line-height:1.5;
+}
+@media(max-width:760px){
+  .instruction-grid{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="header-inner">
+<h1>Programme interactif détaillé — 15 km</h1>
+<div class="subtitle">Tu retrouves ici ton planning détaillé et un onglet complet qui explique chaque exercice de renforcement avec des consignes précises et faciles à suivre.</div>
+</div>
+</header>
+<main>
+<section class="summary">
+<div class="stat"><span>Semaines</span><strong>12</strong></div>
+<div class="stat"><span>Séances principales</span><strong>60</strong></div>
+<div class="stat"><span>Terminées</span><strong id="doneSessions">0</strong></div>
+<div class="stat"><span>Progression</span><strong id="progressPct">0 %</strong></div>
+</section>
+<section class="progress-card">
+<strong>Progression globale</strong>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</section>
+<div class="toolbar">
+<select id="weekFilter"><option value="all">Toutes les semaines</option></select>
+<button class="primary" id="todayBtn">Semaine actuelle</button>
+<button id="printBtn">Imprimer</button>
+<button id="exportBtn">Exporter mes données</button>
+<button class="danger" id="resetBtn">Réinitialiser</button>
+</div>
+<div class="tabs">
+<button class="tab active" data-tab="planning">Planning détaillé</button>
+<button class="tab" data-tab="exercises">Exercices de renforcement</button>
+<button class="tab" data-tab="guidance">Repères</button>
+</div>
+<section id="planningTab"></section>
+<section class="hidden" id="exercisesTab">
+<div class="exercise-help">
+<strong>Bibliothèque des exercices</strong>
+<p>Les dessins ont été retirés. Chaque exercice est maintenant expliqué étape par étape : position de départ, mouvement, respiration, erreurs à éviter et adaptations.</p>
+<div class="exercise-toolbar">
+<input id="exerciseSearch" placeholder="Rechercher un exercice…" type="search"/>
+<select id="exerciseCategory">
+<option value="all">Toutes les catégories</option>
+<option value="fessiers">Fessiers</option>
+<option value="jambes">Jambes</option>
+<option value="gainage">Gainage</option>
+<option value="dos">Dos</option>
+<option value="épaules">Épaules</option>
+<option value="mobilité">Mobilité</option>
+<option value="mollets">Mollets</option>
+<option value="full body">Full body</option>
+</select>
+</div>
+</div>
+<div class="exercise-grid" id="exerciseGrid">
+<article class="exercise-card" data-category="fessiers / chaîne postérieure" data-name="hip thrust">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers / chaîne postérieure</div>
+<h3>Hip thrust</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Assieds-toi au sol, le haut du dos appuyé contre le bord d’un banc stable. Place les pieds à plat, environ largeur de bassin. Au sommet du mouvement, tes tibias doivent être presque verticaux.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Monte jusqu’à obtenir une ligne épaules–hanches–genoux, serre les fessiers une seconde, puis redescends lentement.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire en bas. Souffle pendant la montée et la contraction des fessiers.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne pousse pas la tête en arrière, ne creuse pas le bas du dos et ne place pas les pieds trop loin ou trop près du bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Commence sans charge ou avec un haltère léger, et utilise une amplitude confortable.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute progressivement de la charge, un élastique au-dessus des genoux ou une pause en haut.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois surtout sentir les fessiers. Si tu sens principalement les lombaires, réduis l’amplitude et rentre légèrement le bassin.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers / chaîne postérieure" data-name="hip thrust avec pause de 2 secondes">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers / chaîne postérieure</div>
+<h3>Hip thrust avec pause de 2 secondes</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Assieds-toi au sol, le haut du dos appuyé contre le bord d’un banc stable. Place les pieds à plat, environ largeur de bassin. Au sommet du mouvement, tes tibias doivent être presque verticaux.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Monte jusqu’à l’alignement épaules–hanches–genoux, maintiens exactement 2 secondes en contractant les fessiers, puis redescends en 2 à 3 secondes.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire en bas. Souffle pendant la montée et la contraction des fessiers.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne pousse pas la tête en arrière, ne creuse pas le bas du dos et ne place pas les pieds trop loin ou trop près du bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Commence sans charge ou avec un haltère léger, et utilise une amplitude confortable.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute progressivement de la charge, un élastique au-dessus des genoux ou une pause en haut.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois surtout sentir les fessiers. Si tu sens principalement les lombaires, réduis l’amplitude et rentre légèrement le bassin.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers / force" data-name="hip thrust lourd">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers / force</div>
+<h3>Hip thrust lourd</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Assieds-toi au sol, le haut du dos appuyé contre le bord d’un banc stable. Place les pieds à plat, environ largeur de bassin. Au sommet du mouvement, tes tibias doivent être presque verticaux.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Monte de façon dynamique mais contrôlée, bloque brièvement en haut, puis redescends lentement. La charge ne doit jamais modifier ta posture.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire en bas. Souffle pendant la montée et la contraction des fessiers.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne pousse pas la tête en arrière, ne creuse pas le bas du dos et ne place pas les pieds trop loin ou trop près du bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réduis la charge et reviens à 10 à 12 répétitions propres.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>N’augmente la charge que lorsque toutes les répétitions restent identiques et sans cambrure.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois surtout sentir les fessiers. Si tu sens principalement les lombaires, réduis l’amplitude et rentre légèrement le bassin.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers" data-name="pont fessier">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers</div>
+<h3>Pont fessier</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Allonge-toi sur le dos, genoux pliés et pieds à plat près des fessiers. Pose les bras au sol pour te stabiliser.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse dans les talons, décolle le bassin jusqu’à aligner épaules, hanches et genoux, serre les fessiers, puis redescends sans t’écraser au sol.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire en bas et souffle en serrant les fessiers pendant la montée.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne pousse pas sur la nuque, ne cambre pas le dos et ne laisse pas les genoux s’effondrer vers l’intérieur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réduis l’amplitude ou rapproche légèrement les pieds.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute une charge sur le bassin ou une pause de 2 secondes en haut.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le mouvement doit venir des hanches. Le ventre reste légèrement gainé et les côtes ne s’ouvrent pas.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers / stabilité" data-name="pont fessier unilatéral">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers / stabilité</div>
+<h3>Pont fessier unilatéral</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Allonge-toi sur le dos, un pied à plat et l’autre jambe levée. Place le pied d’appui assez près du bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Garde une jambe levée, pousse dans le talon de la jambe au sol et monte le bassin sans le laisser tourner.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire en bas et souffle en serrant les fessiers pendant la montée.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne pousse pas sur la nuque, ne cambre pas le dos et ne laisse pas les genoux s’effondrer vers l’intérieur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Garde les deux pieds au sol ou pose légèrement le talon de la jambe libre.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute une petite charge sur le bassin ou allonge la pause en haut.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le mouvement doit venir des hanches. Le ventre reste légèrement gainé et les côtes ne s’ouvrent pas.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers" data-name="pont fessier avec élastique">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers</div>
+<h3>Pont fessier avec élastique</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Allonge-toi sur le dos, pieds à plat et mini-band placé juste au-dessus des genoux.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Monte le bassin tout en poussant légèrement les genoux vers l’extérieur. Garde l’élastique tendu pendant toute la série.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire en bas et souffle en serrant les fessiers pendant la montée.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne pousse pas sur la nuque, ne cambre pas le dos et ne laisse pas les genoux s’effondrer vers l’intérieur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise un élastique plus souple.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Utilise un élastique plus résistant ou ajoute une charge sur le bassin.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le mouvement doit venir des hanches. Le ventre reste légèrement gainé et les côtes ne s’ouvrent pas.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers" data-name="frog pumps">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers</div>
+<h3>Frog pumps</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Allonge-toi sur le dos, joins les plantes de pieds et laisse les genoux s’ouvrir sur les côtés.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Monte et descends le bassin sur une amplitude courte, en gardant les genoux ouverts et les plantes de pieds collées.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire en bas et souffle en serrant les fessiers pendant la montée.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne pousse pas sur la nuque, ne cambre pas le dos et ne laisse pas les genoux s’effondrer vers l’intérieur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réduis l’amplitude et ralentis le mouvement.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute une charge légère sur le bassin ou une pause en haut.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le mouvement doit venir des hanches. Le ventre reste légèrement gainé et les côtes ne s’ouvrent pas.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / fessiers" data-name="squat gobelet">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / fessiers</div>
+<h3>Squat gobelet</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place les pieds environ largeur d’épaules, pointes légèrement ouvertes. Garde le poids réparti sur le talon, le gros orteil et le petit orteil. Tiens la charge près de la poitrine, les coudes dirigés vers le bas.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Descends de manière contrôlée jusqu’à l’amplitude où tu gardes le dos neutre et les talons au sol, puis remonte sans rebond.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire avant et pendant la descente. Souffle en remontant. Pour une charge lourde, bloque brièvement le tronc avant de descendre.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas les genoux rentrer, ne décolle pas les talons et ne cherche pas une profondeur qui arrondit fortement le dos.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Descends sur une chaise ou un banc, réduis l’amplitude ou utilise une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge, ralentis la descente ou ajoute une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tes genoux suivent la direction des pointes de pieds et ton buste reste solide.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / force" data-name="squat gobelet lourd">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / force</div>
+<h3>Squat gobelet lourd</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place les pieds environ largeur d’épaules, pointes légèrement ouvertes. Garde le poids réparti sur le talon, le gros orteil et le petit orteil. Tiens la charge près de la poitrine, les coudes dirigés vers le bas.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Descends de manière contrôlée jusqu’à l’amplitude où tu gardes le dos neutre et les talons au sol, puis remonte sans rebond.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire avant et pendant la descente. Souffle en remontant. Pour une charge lourde, bloque brièvement le tronc avant de descendre.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas les genoux rentrer, ne décolle pas les talons et ne cherche pas une profondeur qui arrondit fortement le dos.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Descends sur une chaise ou un banc, réduis l’amplitude ou utilise une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge, ralentis la descente ou ajoute une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tes genoux suivent la direction des pointes de pieds et ton buste reste solide.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / full body" data-name="squat avec haltère ou kettlebell">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / full body</div>
+<h3>Squat avec haltère ou kettlebell</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place les pieds environ largeur d’épaules, pointes légèrement ouvertes. Garde le poids réparti sur le talon, le gros orteil et le petit orteil. Tiens la charge près de la poitrine, les coudes dirigés vers le bas.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Descends de manière contrôlée jusqu’à l’amplitude où tu gardes le dos neutre et les talons au sol, puis remonte sans rebond.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire avant et pendant la descente. Souffle en remontant. Pour une charge lourde, bloque brièvement le tronc avant de descendre.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas les genoux rentrer, ne décolle pas les talons et ne cherche pas une profondeur qui arrondit fortement le dos.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Descends sur une chaise ou un banc, réduis l’amplitude ou utilise une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge, ralentis la descente ou ajoute une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tes genoux suivent la direction des pointes de pieds et ton buste reste solide.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes" data-name="squat au poids du corps">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes</div>
+<h3>Squat au poids du corps</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place les pieds environ largeur d’épaules, pointes légèrement ouvertes. Garde le poids réparti sur le talon, le gros orteil et le petit orteil.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Recule légèrement les hanches, plie les genoux et descends comme pour t’asseoir. Remonte en poussant le sol avec les deux pieds.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire avant et pendant la descente. Souffle en remontant. Pour une charge lourde, bloque brièvement le tronc avant de descendre.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas les genoux rentrer, ne décolle pas les talons et ne cherche pas une profondeur qui arrondit fortement le dos.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Descends sur une chaise ou un banc, réduis l’amplitude ou utilise une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge, ralentis la descente ou ajoute une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tes genoux suivent la direction des pointes de pieds et ton buste reste solide.
+    </div>
+</article>
+<article class="exercise-card" data-category="adducteurs / fessiers" data-name="squat sumo">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Adducteurs / fessiers</div>
+<h3>Squat sumo</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place les pieds plus larges que les épaules et tourne légèrement les pointes vers l’extérieur. Garde le poids au centre des pieds.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Descends verticalement entre les jambes en gardant les genoux dans la direction des pieds, puis remonte en serrant les fessiers.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire avant et pendant la descente. Souffle en remontant. Pour une charge lourde, bloque brièvement le tronc avant de descendre.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas les genoux rentrer, ne décolle pas les talons et ne cherche pas une profondeur qui arrondit fortement le dos.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Descends sur une chaise ou un banc, réduis l’amplitude ou utilise une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge, ralentis la descente ou ajoute une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tes genoux suivent la direction des pointes de pieds et ton buste reste solide.
+    </div>
+</article>
+<article class="exercise-card" data-category="full body" data-name="squat vers développé épaules léger">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Full body</div>
+<h3>Squat vers développé épaules léger</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place les pieds environ largeur d’épaules, pointes légèrement ouvertes. Garde le poids réparti sur le talon, le gros orteil et le petit orteil.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Descends en squat. En remontant, utilise l’élan des jambes pour pousser les haltères au-dessus de la tête, puis ramène-les aux épaules.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire avant et pendant la descente. Souffle en remontant. Pour une charge lourde, bloque brièvement le tronc avant de descendre.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas les genoux rentrer, ne décolle pas les talons et ne cherche pas une profondeur qui arrondit fortement le dos.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Descends sur une chaise ou un banc, réduis l’amplitude ou utilise une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge, ralentis la descente ou ajoute une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tes genoux suivent la direction des pointes de pieds et ton buste reste solide.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / équilibre" data-name="fentes arrière alternées">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / équilibre</div>
+<h3>Fentes arrière alternées</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens-toi debout, pieds largeur de bassin, buste haut et ventre légèrement gainé. Si tu utilises des charges, garde-les stables à tes côtés ou contre la poitrine.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Recule une jambe, descends en pliant les deux genoux, puis pousse dans le pied avant pour revenir debout. Alterne les côtés.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant la descente et souffle en poussant pour revenir debout.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne fais pas un pas trop court, ne laisse pas le genou avant rentrer et ne frappe pas le genou arrière contre le sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Tiens-toi à un support ou réduis la profondeur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute progressivement des haltères ou une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le pied avant reste entièrement au sol et ton bassin reste stable.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / force" data-name="fentes arrière avec charge">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / force</div>
+<h3>Fentes arrière avec charge</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens-toi debout, pieds largeur de bassin, buste haut et ventre légèrement gainé. Si tu utilises des charges, garde-les stables à tes côtés ou contre la poitrine.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Recule une jambe, descends en pliant les deux genoux, puis pousse dans le pied avant pour revenir debout. Alterne les côtés.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant la descente et souffle en poussant pour revenir debout.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne fais pas un pas trop court, ne laisse pas le genou avant rentrer et ne frappe pas le genou arrière contre le sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Tiens-toi à un support ou réduis la profondeur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute progressivement des haltères ou une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le pied avant reste entièrement au sol et ton bassin reste stable.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / entretien" data-name="fentes arrière sans charge">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / entretien</div>
+<h3>Fentes arrière sans charge</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens-toi debout, pieds largeur de bassin, buste haut et ventre légèrement gainé. Si tu utilises des charges, garde-les stables à tes côtés ou contre la poitrine.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Recule une jambe, descends en pliant les deux genoux, puis pousse dans le pied avant pour revenir debout. Alterne les côtés.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant la descente et souffle en poussant pour revenir debout.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne fais pas un pas trop court, ne laisse pas le genou avant rentrer et ne frappe pas le genou arrière contre le sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Tiens-toi à un support ou réduis la profondeur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute progressivement des haltères ou une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le pied avant reste entièrement au sol et ton bassin reste stable.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / coordination" data-name="fentes marchées">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / coordination</div>
+<h3>Fentes marchées</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens-toi debout, pieds largeur de bassin, buste haut et ventre légèrement gainé. Si tu utilises des charges, garde-les stables à tes côtés ou contre la poitrine.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Avance avec un pas suffisamment long, descends en pliant les deux genoux, puis pousse dans le pied avant pour enchaîner directement avec l’autre jambe.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant la descente et souffle en poussant pour revenir debout.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne fais pas un pas trop court, ne laisse pas le genou avant rentrer et ne frappe pas le genou arrière contre le sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Tiens-toi à un support ou réduis la profondeur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute progressivement des haltères ou une pause en bas.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le pied avant reste entièrement au sol et ton bassin reste stable.
+    </div>
+</article>
+<article class="exercise-card" data-category="adducteurs / fessiers" data-name="fentes latérales">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Adducteurs / fessiers</div>
+<h3>Fentes latérales</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens-toi debout, pieds parallèles et ventre légèrement gainé. Garde suffisamment d’espace sur le côté.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Fais un grand pas latéral. Plie la jambe qui reçoit le poids en reculant les hanches, garde l’autre jambe plus tendue, puis pousse dans le pied fléchi pour revenir au centre.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant le déplacement et la descente. Souffle en revenant debout.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas le genou s’effondrer vers l’intérieur et ne tourne pas le pied de la jambe tendue.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Fais un pas moins large et réduis la profondeur.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute une charge tenue contre la poitrine.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois sentir le fessier de la jambe fléchie et l’intérieur de la cuisse opposée.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / unilatéral" data-name="bulgarian split squat">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / unilatéral</div>
+<h3>Bulgarian split squat</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place le dessus du pied arrière sur un banc bas. Avance suffisamment le pied avant pour rester stable. Le bassin et les épaules regardent devant.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Descends presque verticalement en pliant la jambe avant, puis pousse dans tout le pied avant pour remonter.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire en descendant et souffle en remontant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne place pas le pied avant trop près du banc, ne pousse pas principalement avec la jambe arrière et ne laisse pas le genou avant rentrer.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise un support pour l’équilibre ou réalise un split squat avec le pied arrière au sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute des haltères ou ralentis la descente.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> La jambe avant fait l’essentiel du travail. Le bassin reste de face.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / stabilité" data-name="step-up sur banc ou marche">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / stabilité</div>
+<h3>Step-up sur banc ou marche</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place un pied entièrement sur une marche ou un banc stable. Choisis une hauteur qui te permet de garder le bassin droit.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse dans le pied posé sur le support pour monter, tends la hanche en haut, puis redescends lentement avec la même jambe.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle pendant la montée et inspire pendant la descente.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne te propulse pas fortement avec le pied resté au sol et ne laisse pas le genou de la jambe d’appui rentrer.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Choisis une marche plus basse et utilise un support léger pour l’équilibre.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute des haltères ou augmente légèrement la hauteur du support.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> La jambe placée sur le support doit réaliser la majorité de l’effort.
+    </div>
+</article>
+<article class="exercise-card" data-category="jambes / équilibre" data-name="step-up avec montée de genou">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Jambes / équilibre</div>
+<h3>Step-up avec montée de genou</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place un pied entièrement sur une marche ou un banc stable. Choisis une hauteur qui te permet de garder le bassin droit.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse dans le pied posé sur le support, monte complètement, puis lève le genou opposé devant toi. Marque une courte pause avant de redescendre lentement.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle pendant la montée et inspire pendant la descente.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne te propulse pas fortement avec le pied resté au sol et ne laisse pas le genou de la jambe d’appui rentrer.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Choisis une marche plus basse et utilise un support léger pour l’équilibre.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute des haltères ou augmente légèrement la hauteur du support.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> La jambe placée sur le support doit réaliser la majorité de l’effort.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers moyens" data-name="abduction de hanche avec élastique">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers moyens</div>
+<h3>Abduction de hanche avec élastique</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place l’élastique autour des cuisses ou des chevilles. Tiens-toi droit(e) et prends un appui stable si nécessaire.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Écarte une jambe sur le côté sans tourner le bassin, marque une courte pause, puis reviens lentement.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en écartant la jambe et inspire au retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne penche pas le buste, ne tourne pas la pointe du pied vers le plafond et ne donne pas d’élan.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Place l’élastique au-dessus des genoux ou choisis une résistance plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Place l’élastique aux chevilles et ralentis le retour.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois sentir le côté du fessier de la jambe qui travaille.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers moyens" data-name="marche latérale avec élastique">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers moyens</div>
+<h3>Marche latérale avec élastique</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place un mini-band au-dessus des genoux ou aux chevilles. Fléchis légèrement les hanches et les genoux, dos neutre.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Fais de petits pas latéraux sans rapprocher complètement les pieds. Garde la tension sur l’élastique pendant toute la série.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire normalement et régulièrement.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne balance pas le buste, ne tends pas complètement les jambes et ne laisse pas les genoux rentrer.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Place l’élastique au-dessus des genoux et réduis le nombre de pas.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Place l’élastique aux chevilles ou adopte une position légèrement plus basse.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Les hanches restent à la même hauteur pendant le déplacement.
+    </div>
+</article>
+<article class="exercise-card" data-category="fessiers" data-name="kick-back à l’élastique ou à la poulie">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Fessiers</div>
+<h3>Kick-back à l’élastique ou à la poulie</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Fixe l’élastique ou la sangle à une cheville. Incline très légèrement le buste et tiens un support pour rester stable.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse la jambe vers l’arrière depuis la hanche, sans plier fortement le genou, puis reviens lentement sans perdre la tension.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en poussant la jambe vers l’arrière et inspire au retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne cambre pas le dos, ne tourne pas le bassin et ne cherche pas une amplitude excessive.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise une résistance faible et une amplitude courte.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente légèrement la résistance ou ajoute une pause en fin de mouvement.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le bassin ne bouge presque pas ; seul le fémur se déplace.
+    </div>
+</article>
+<article class="exercise-card" data-category="mollets" data-name="élévations de mollets">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Mollets</div>
+<h3>Élévations de mollets</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens-toi debout, pieds parallèles et largeur de bassin. Utilise un support léger si nécessaire.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Monte le talon aussi haut que possible, marque une courte pause, puis redescends lentement jusqu’à sentir l’étirement du mollet.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en montant et inspire en redescendant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne rebondis pas, ne roule pas sur l’extérieur du pied et ne raccourcis pas la descente.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réalise l’exercice avec les deux jambes et sans marche.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Passe sur une jambe, ajoute une charge ou utilise une marche pour augmenter l’amplitude.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le mouvement reste vertical et contrôlé du début à la fin.
+    </div>
+</article>
+<article class="exercise-card" data-category="mollets / unilatéral" data-name="élévations de mollets sur une jambe">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Mollets / unilatéral</div>
+<h3>Élévations de mollets sur une jambe</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place l’avant du pied au sol ou sur le bord d’une marche. Tiens un support uniquement pour l’équilibre.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Monte le talon aussi haut que possible, marque une courte pause, puis redescends lentement jusqu’à sentir l’étirement du mollet.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en montant et inspire en redescendant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne rebondis pas, ne roule pas sur l’extérieur du pied et ne raccourcis pas la descente.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réalise l’exercice avec les deux jambes et sans marche.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Passe sur une jambe, ajoute une charge ou utilise une marche pour augmenter l’amplitude.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le mouvement reste vertical et contrôlé du début à la fin.
+    </div>
+</article>
+<article class="exercise-card" data-category="ischios / fessiers" data-name="soulevé de terre roumain léger">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Ischios / fessiers</div>
+<h3>Soulevé de terre roumain léger</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens la charge devant les cuisses, pieds largeur de bassin. Fléchis très légèrement les genoux et garde la poitrine ouverte.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse les hanches vers l’arrière en faisant glisser la charge près des jambes. Descends jusqu’à sentir les ischios, puis avance les hanches pour revenir debout.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant la descente et souffle en revenant debout.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne transforme pas le mouvement en squat, n’arrondis pas le dos et n’éloigne pas la charge des jambes.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise une charge légère et limite la descente au-dessus des genoux.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge ou ralentis la descente à 3 secondes.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois sentir l’arrière des cuisses s’étirer, sans douleur lombaire.
+    </div>
+</article>
+<article class="exercise-card" data-category="ischios / fessiers" data-name="soulevé de terre roumain">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Ischios / fessiers</div>
+<h3>Soulevé de terre roumain</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens la charge devant les cuisses, pieds largeur de bassin. Fléchis très légèrement les genoux et garde la poitrine ouverte.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse les hanches vers l’arrière en faisant glisser la charge près des jambes. Descends jusqu’à sentir les ischios, puis avance les hanches pour revenir debout.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant la descente et souffle en revenant debout.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne transforme pas le mouvement en squat, n’arrondis pas le dos et n’éloigne pas la charge des jambes.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise une charge légère et limite la descente au-dessus des genoux.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge ou ralentis la descente à 3 secondes.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois sentir l’arrière des cuisses s’étirer, sans douleur lombaire.
+    </div>
+</article>
+<article class="exercise-card" data-category="ischios / équilibre" data-name="soulevé de terre sur une jambe">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Ischios / équilibre</div>
+<h3>Soulevé de terre sur une jambe</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens-toi sur une jambe, genou légèrement fléchi. Garde les hanches de face et la charge près de la jambe d’appui.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse les hanches vers l’arrière pendant que la jambe libre s’allonge derrière toi. Incline le buste et reviens debout en serrant le fessier de la jambe d’appui.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant la bascule et souffle en revenant debout.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne tourne pas le bassin, ne verrouille pas le genou et ne cherche pas à toucher le sol à tout prix.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Pose légèrement la pointe du pied arrière au sol ou tiens un support.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute une charge dans la main opposée à la jambe d’appui.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le buste et la jambe arrière se déplacent comme un seul bloc.
+    </div>
+</article>
+<article class="exercise-card" data-category="ischios" data-name="leg curl au ballon ou sur machine">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Ischios</div>
+<h3>Leg curl au ballon ou sur machine</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Sur ballon : allonge-toi sur le dos, talons sur le ballon et bassin légèrement relevé. Sur machine : règle le rouleau juste au-dessus des talons et aligne le genou avec l’axe de la machine.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Plie les genoux pour rapprocher les talons des fessiers, marque une courte pause, puis reviens lentement.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en fléchissant les genoux et inspire au retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas le bassin tomber avec le ballon et ne relâche pas brutalement la charge sur la machine.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réduis l’amplitude ou utilise une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ralentis le retour ou réalise la version ballon avec une seule jambe.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois sentir l’arrière des cuisses, pas une crampe dans les mollets.
+    </div>
+</article>
+<article class="exercise-card" data-category="dos" data-name="rowing avec élastique ou haltères">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Dos</div>
+<h3>Rowing avec élastique ou haltères</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Assieds-toi ou penche légèrement le buste avec le dos neutre. Commence bras tendus, épaules basses et poitrine ouverte.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Tire les coudes vers l’arrière et rapproche doucement les omoplates, puis reviens lentement jusqu’aux bras tendus.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle pendant le tirage et inspire pendant le retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne hausse pas les épaules, ne balance pas le buste et ne tire pas uniquement avec les mains.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise un élastique plus souple ou une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente la résistance ou ajoute une pause d’une seconde en fin de tirage.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> La nuque reste longue et les épaules s’éloignent des oreilles.
+    </div>
+</article>
+<article class="exercise-card" data-category="dos" data-name="rowing avec élastique">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Dos</div>
+<h3>Rowing avec élastique</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Assieds-toi ou penche légèrement le buste avec le dos neutre. Commence bras tendus, épaules basses et poitrine ouverte.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Tire les coudes vers l’arrière et rapproche doucement les omoplates, puis reviens lentement jusqu’aux bras tendus.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle pendant le tirage et inspire pendant le retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne hausse pas les épaules, ne balance pas le buste et ne tire pas uniquement avec les mains.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise un élastique plus souple ou une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente la résistance ou ajoute une pause d’une seconde en fin de tirage.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> La nuque reste longue et les épaules s’éloignent des oreilles.
+    </div>
+</article>
+<article class="exercise-card" data-category="dos / anti-rotation" data-name="rowing unilatéral">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Dos / anti-rotation</div>
+<h3>Rowing unilatéral</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Appuie une main et éventuellement un genou sur un banc. Garde le dos plat, le cou long et la charge sous l’épaule.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Tire le coude vers la hanche, rapproche l’omoplate, puis redescends la charge jusqu’à tendre le bras.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en tirant et inspire en redescendant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne tourne pas le buste, ne hausse pas l’épaule et ne donne pas d’élan.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise une charge légère et un appui stable.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente la charge tout en conservant le buste immobile.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le coude se dirige vers l’arrière, pas vers le plafond.
+    </div>
+</article>
+<article class="exercise-card" data-category="dos" data-name="tirage horizontal">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Dos</div>
+<h3>Tirage horizontal</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Assieds-toi ou penche légèrement le buste avec le dos neutre. Commence bras tendus, épaules basses et poitrine ouverte.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Tire les coudes vers l’arrière et rapproche doucement les omoplates, puis reviens lentement jusqu’aux bras tendus.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle pendant le tirage et inspire pendant le retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne hausse pas les épaules, ne balance pas le buste et ne tire pas uniquement avec les mains.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise un élastique plus souple ou une charge plus légère.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente la résistance ou ajoute une pause d’une seconde en fin de tirage.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> La nuque reste longue et les épaules s’éloignent des oreilles.
+    </div>
+</article>
+<article class="exercise-card" data-category="épaules" data-name="développé épaules avec haltères">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Épaules</div>
+<h3>Développé épaules avec haltères</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens les haltères au niveau des épaules, poignets au-dessus des coudes. Gaine le ventre et garde les genoux souples.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse les haltères verticalement jusqu’à tendre les bras sans verrouiller brutalement les coudes, puis redescends lentement.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en poussant et inspire en redescendant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne cambre pas le bas du dos, ne pousse pas les haltères trop loin devant et ne hausse pas les épaules.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réalise l’exercice assis(e) avec un dossier ou utilise des charges plus légères.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente progressivement la charge sans perdre l’alignement.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Les côtes restent au-dessus du bassin pendant toute la série.
+    </div>
+</article>
+<article class="exercise-card" data-category="pectoraux / triceps" data-name="pompes inclinées sur banc">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Pectoraux / triceps</div>
+<h3>Pompes inclinées sur banc</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Pose les mains sur un banc stable, légèrement plus larges que les épaules. Recule les pieds pour former une ligne droite de la tête aux talons.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Plie les coudes pour rapprocher la poitrine du banc, puis pousse le banc pour revenir bras tendus.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Inspire pendant la descente et souffle en repoussant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas tomber les hanches, ne sors pas les coudes à 90 degrés et ne avance pas la tête seule.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Utilise un support plus haut, comme un mur ou une table stable.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Utilise un support plus bas, puis progresse vers les pompes au sol.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Ton corps reste rigide comme une planche pendant tout le mouvement.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage" data-name="planche sur les avant-bras">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage</div>
+<h3>Planche sur les avant-bras</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place les avant-bras ou les mains au sol, épaules au-dessus des appuis. Tends les jambes et serre légèrement les fessiers.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Maintiens une ligne droite de la tête aux talons. Pousse le sol et garde le bassin immobile pendant toute la durée.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire lentement sans bloquer. Expire longuement pour renforcer le gainage.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas tomber les hanches, ne monte pas les fesses trop haut et ne rentre pas la tête entre les épaules.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Pose les genoux au sol ou réduis la durée.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Allonge la durée, rapproche les pieds ou ajoute un déplacement contrôlé.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois sentir les abdominaux et les fessiers, pas une compression dans les lombaires.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage" data-name="planche">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage</div>
+<h3>Planche</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place les avant-bras ou les mains au sol, épaules au-dessus des appuis. Tends les jambes et serre légèrement les fessiers.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Maintiens une ligne droite de la tête aux talons. Pousse le sol et garde le bassin immobile pendant toute la durée.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire lentement sans bloquer. Expire longuement pour renforcer le gainage.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas tomber les hanches, ne monte pas les fesses trop haut et ne rentre pas la tête entre les épaules.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Pose les genoux au sol ou réduis la durée.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Allonge la durée, rapproche les pieds ou ajoute un déplacement contrôlé.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois sentir les abdominaux et les fessiers, pas une compression dans les lombaires.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage latéral" data-name="planche latérale">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage latéral</div>
+<h3>Planche latérale</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place un avant-bras au sol, coude sous l’épaule. Empile les pieds ou place un pied devant l’autre.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Soulève les hanches pour former une ligne droite entre la tête et les pieds, puis maintiens la position.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire calmement et souffle longuement sans laisser le bassin descendre.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne t’effondre pas sur l’épaule, ne tourne pas le buste vers le sol et ne laisse pas les hanches reculer.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Pose le genou inférieur au sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Lève la jambe supérieure ou allonge la durée.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le coude, l’épaule, le bassin et les pieds restent dans le même plan.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage / mobilité thoracique" data-name="planche latérale avec rotation">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage / mobilité thoracique</div>
+<h3>Planche latérale avec rotation</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Prends une planche latérale stable, bras libre tendu vers le plafond.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Fais passer lentement le bras libre sous le buste en tournant le haut du dos, puis ouvre de nouveau vers le plafond.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Expire pendant la rotation sous le buste et inspire en ouvrant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne laisse pas le bassin tomber et ne force pas la rotation avec l’épaule seule.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Pose le genou inférieur au sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ralentis le mouvement ou tiens une petite charge très légère.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le bassin reste haut pendant que la rotation vient surtout du haut du dos.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage anti-rotation" data-name="planche avec touches d’épaules">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage anti-rotation</div>
+<h3>Planche avec touches d’épaules</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place-toi en planche sur les mains, pieds légèrement plus écartés que les hanches.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Décolle une main pour toucher l’épaule opposée, repose-la, puis alterne sans faire tourner le bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle à chaque toucher et inspire en reposant la main.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne balance pas les hanches, ne précipite pas les répétitions et ne place pas les mains trop loin devant.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Écarte davantage les pieds ou pose les genoux au sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Rapproche les pieds ou ralentis chaque toucher.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Imagine qu’un verre d’eau est posé sur le bas de ton dos.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage dynamique" data-name="planche avec déplacement latéral">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage dynamique</div>
+<h3>Planche avec déplacement latéral</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place-toi en planche sur les mains, corps aligné et pieds assez écartés pour rester stable.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Déplace une main et le pied du même côté, puis l’autre main et l’autre pied. Fais quelques pas latéraux avant de revenir.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire régulièrement pendant tout le déplacement.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne croise pas les mains, ne laisse pas le bassin monter ou tourner et ne te déplace pas trop vite.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Fais un seul pas de chaque côté ou pose les genoux au sol.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente le nombre de pas tout en gardant le tronc parfaitement stable.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Ton bassin doit rester presque à la même hauteur.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage / coordination" data-name="bird-dog">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage / coordination</div>
+<h3>Bird-dog</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place-toi à quatre pattes, mains sous les épaules et genoux sous les hanches. Garde le dos neutre.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Tends simultanément un bras et la jambe opposée. Marque une courte pause puis reviens lentement et change de côté.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en tendant le bras et la jambe, puis inspire au retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne cambre pas le dos, ne lève pas la jambe trop haut et ne tourne pas le bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Tends seulement un bras ou seulement une jambe.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Allonge la pause ou rapproche le coude et le genou sous le ventre entre les répétitions.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Imagine que ton bassin porte un plateau qui ne doit pas basculer.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage / contrôle" data-name="bird-dog avec pause">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage / contrôle</div>
+<h3>Bird-dog avec pause</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place-toi à quatre pattes, mains sous les épaules et genoux sous les hanches. Garde le dos neutre.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Tends simultanément un bras et la jambe opposée. Maintiens la position 2 à 3 secondes avant de revenir lentement.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en tendant le bras et la jambe, puis inspire au retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne cambre pas le dos, ne lève pas la jambe trop haut et ne tourne pas le bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Tends seulement un bras ou seulement une jambe.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Allonge la pause ou rapproche le coude et le genou sous le ventre entre les répétitions.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Imagine que ton bassin porte un plateau qui ne doit pas basculer.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage profond" data-name="dead bug">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage profond</div>
+<h3>Dead bug</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Allonge-toi sur le dos, bras vers le plafond, hanches et genoux pliés à 90 degrés. Plaque doucement le bas du dos contre le sol.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Éloigne lentement un bras et la jambe opposée sans décoller les lombaires, puis reviens et alterne.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Expire lentement pendant l’extension du bras et de la jambe. Inspire au retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne creuse pas le dos, ne va pas trop vite et ne tends pas les membres plus loin que ton gainage ne le permet.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Déplace seulement les bras ou seulement les jambes.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Rapproche davantage le talon du sol ou tiens une charge légère dans les mains.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Réduis immédiatement l’amplitude si le bas du dos se décolle.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage anti-rotation" data-name="pallof press avec élastique">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage anti-rotation</div>
+<h3>Pallof press avec élastique</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place-toi debout, pieds largeur de bassin, de profil par rapport au point d’ancrage. Tiens l’élastique contre la poitrine avec les deux mains.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse lentement les mains devant toi sans laisser le buste tourner vers l’élastique, puis ramène-les contre la poitrine.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en tendant les bras et inspire en les ramenant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne tourne pas les épaules, ne cambre pas le dos et ne choisis pas une résistance qui te déséquilibre.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Rapproche-toi du point d’ancrage ou utilise un élastique plus léger.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Éloigne-toi légèrement, allonge la pause bras tendus ou adopte une position plus instable.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Ton nombril et ton sternum continuent de regarder droit devant.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage anti-rotation" data-name="pallof press en position fente">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage anti-rotation</div>
+<h3>Pallof press en position fente</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place-toi en position de fente stable, de profil par rapport au point d’ancrage. Tiens l’élastique contre la poitrine avec les deux mains.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Pousse lentement les mains devant toi sans laisser le buste tourner vers l’élastique, puis ramène-les contre la poitrine.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en tendant les bras et inspire en les ramenant.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne tourne pas les épaules, ne cambre pas le dos et ne choisis pas une résistance qui te déséquilibre.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Rapproche-toi du point d’ancrage ou utilise un élastique plus léger.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Éloigne-toi légèrement, allonge la pause bras tendus ou adopte une position plus instable.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Ton nombril et ton sternum continuent de regarder droit devant.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage / grip" data-name="farmer walk">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage / grip</div>
+<h3>Farmer walk</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens une charge dans chaque main, bras le long du corps.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Marche lentement avec de petits pas, posture haute et épaules basses. Fais demi-tour avec contrôle.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire normalement, sans bloquer, tout en gardant le ventre légèrement gainé.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne te penche pas, ne hausse pas les épaules et ne laisse pas les charges cogner contre les jambes.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réduis la charge ou la distance de marche.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente légèrement la charge ou la durée sans dégrader la posture.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le bassin et les épaules restent horizontaux, surtout avec une seule charge.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage latéral" data-name="carry unilatéral">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage latéral</div>
+<h3>Carry unilatéral</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Tiens une charge dans une seule main.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Marche lentement avec de petits pas, posture haute et épaules basses. Fais demi-tour avec contrôle.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire normalement, sans bloquer, tout en gardant le ventre légèrement gainé.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne te penche pas, ne hausse pas les épaules et ne laisse pas les charges cogner contre les jambes.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Réduis la charge ou la distance de marche.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Augmente légèrement la charge ou la durée sans dégrader la posture.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le bassin et les épaules restent horizontaux, surtout avec une seule charge.
+    </div>
+</article>
+<article class="exercise-card" data-category="gainage dynamique" data-name="mountain climbers lents">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Gainage dynamique</div>
+<h3>Mountain climbers lents</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Place-toi en planche sur les mains, épaules au-dessus des poignets et corps aligné.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Ramène lentement un genou vers la poitrine, repose le pied, puis alterne sans faire bouger le bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle en ramenant le genou et inspire en replaçant la jambe.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne cours pas sur place, ne monte pas les fesses et ne laisse pas les épaules reculer derrière les mains.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Pose les mains sur un banc ou ralentis encore le rythme.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Rapproche le genou du coude opposé ou augmente légèrement la durée.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le mouvement reste aussi contrôlé qu’un exercice de gainage, pas comme un sprint.
+    </div>
+</article>
+<article class="exercise-card" data-category="chaîne postérieure" data-name="superman alterné">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Chaîne postérieure</div>
+<h3>Superman alterné</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Allonge-toi sur le ventre, front proche du sol, bras tendus devant ou légèrement ouverts.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Décolle légèrement un bras et la jambe opposée, redescends avec contrôle, puis alterne.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Souffle pendant la montée et inspire au retour.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne lève pas trop haut, ne rejette pas la tête en arrière et ne serre pas douloureusement les lombaires.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Lève seulement un bras ou une jambe à la fois.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute une courte pause en haut, sans augmenter exagérément l’amplitude.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Cherche à t’allonger plutôt qu’à monter très haut.
+    </div>
+</article>
+<article class="exercise-card" data-category="quadriceps / endurance" data-name="chaise contre un mur">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Quadriceps / endurance</div>
+<h3>Chaise contre un mur</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Appuie le dos contre un mur, pieds légèrement avancés et largeur de bassin.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Glisse vers le bas jusqu’à une position confortable, puis maintiens sans bouger. Les cuisses peuvent être parallèles au sol, mais ce n’est pas obligatoire.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire régulièrement et évite de bloquer ta respiration.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne place pas les pieds trop près du mur, ne pousse pas les genoux vers l’intérieur et ne mets pas les mains sur les cuisses.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Reste plus haut contre le mur ou réduis la durée.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Descends légèrement plus bas, allonge la durée ou tiens une petite charge.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Le poids reste réparti sur les deux pieds et le dos reste en contact avec le mur.
+    </div>
+</article>
+<article class="exercise-card" data-category="mobilité" data-name="mobilité des hanches et des chevilles">
+<div class="exercise-card-header">
+<div>
+<div class="exercise-category">Mobilité</div>
+<h3>Mobilité des hanches et des chevilles</h3>
+</div>
+</div>
+<div class="instruction-grid">
+<section class="instruction-block">
+<h4>1. Position de départ</h4>
+<p>Travaille dans un espace dégagé, sans charge, avec une amplitude confortable.</p>
+</section>
+<section class="instruction-block">
+<h4>2. Exécution du mouvement</h4>
+<p>Enchaîne lentement des cercles de cheville, des flexions de cheville genou vers l’avant, des ouvertures de hanche et des rotations contrôlées.</p>
+</section>
+<section class="instruction-block">
+<h4>3. Respiration</h4>
+<p>Respire lentement et relâche les tensions à chaque expiration.</p>
+</section>
+<section class="instruction-block warning-block">
+<h4>4. Erreurs à éviter</h4>
+<p>Ne force pas dans une douleur vive, ne donne pas d’à-coups et ne cherche pas une amplitude maximale immédiatement.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus facile</h4>
+<p>Tiens un support et réduis l’amplitude.</p>
+</section>
+<section class="instruction-block">
+<h4>Version plus difficile</h4>
+<p>Ajoute une courte pause en fin d’amplitude, toujours sans douleur.</p>
+</section>
+</div>
+<div class="technique-check">
+<strong>Repère technique :</strong> Tu dois ressentir une mobilisation progressive, pas une douleur articulaire.
+    </div>
+</article>
+</div>
+</section>
+<section class="hidden" id="guidanceTab">
+<article class="info-card">
+<h2>Repères d’intensité</h2>
+<div class="tip">
+<strong>Course facile :</strong> tu peux parler en phrases complètes.<br/>
+<strong>Fractionné :</strong> tu peux dire quelques mots, mais pas tenir une longue conversation.<br/>
+<strong>Sortie longue :</strong> elle doit rester majoritairement plus lente que ta course facile.<br/>
+<strong>Renforcement :</strong> garde 2 à 3 répétitions possibles à la fin de chaque série.
+    </div>
+</article>
+<article class="info-card">
+<h2>Ordre de priorité</h2>
+<p>Si tu es fatigué(e), réduis d’abord la charge du renforcement, puis le volume du fractionné. Garde la course facile réellement facile.</p>
+<p>Une douleur articulaire persistante n’est pas une fatigue normale. Dans ce cas, réduis le volume et fais contrôler la douleur si elle ne disparaît pas.</p>
+</article>
+</section>
+<p class="footer-note">Tes cases cochées et tes notes sont enregistrées localement dans ton navigateur.</p>
+</main>
+<script>
+const weeks = [{"week": 1, "dates": "27 juillet au 2 août 2026", "goal": "Prends tes repères et reste volontairement facile.", "easy": {"title": "Course facile — 5 km", "steps": ["Marche 5 minutes, puis trottine très doucement pendant 5 minutes.", "Cours 5 km à une allure où tu peux parler en phrases complètes.", "Garde une foulée courte et relâchée, sans chercher la vitesse.", "Termine par 5 minutes de marche et quelques mouvements légers des chevilles et des hanches."]}, "interval": {"title": "Fractionné — environ 6 à 7 km", "steps": ["Échauffement : 2 km très faciles.", "Mobilité dynamique : 5 minutes avec montées de genoux, talons-fesses et rotations de hanches.", "Bloc principal : 6 × 2 minutes à une allure soutenue, avec 2 minutes de footing lent entre les répétitions.", "Tu dois finir chaque répétition en contrôle, sans sprinter.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue — 5 km", "steps": ["Pars plus lentement que sur ta course facile du mardi.", "Reste à une allure très confortable du début à la fin.", "Ne cherche pas à accélérer sur le dernier kilomètre.", "Marche 5 minutes après la séance et hydrate-toi."]}, "strength_block": "Semaines 1 et 2 — Apprentissage technique"}, {"week": 2, "dates": "3 au 9 août 2026", "goal": "Installe une routine régulière sans accumuler de fatigue.", "easy": {"title": "Course facile — 5 km", "steps": ["Échauffement : 5 minutes de marche active, puis 5 minutes de footing lent.", "Cours 5 km à une allure de conversation.", "Sur le dernier kilomètre, garde exactement la même allure au lieu d’accélérer.", "Retour au calme : 5 minutes de marche."]}, "interval": {"title": "Fractionné — environ 6,5 à 7,5 km", "steps": ["Échauffement : 2 km très faciles.", "Ajoute 3 accélérations progressives de 20 secondes, séparées par 40 secondes lentes.", "Bloc principal : 7 × 2 minutes soutenues, avec 1 minute 30 de footing lent.", "Reste régulier ou régulière : la dernière répétition doit ressembler à la première.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue — 6 km", "steps": ["Cours les 4 premiers kilomètres très facilement.", "Sur les 2 derniers kilomètres, conserve une allure stable et détendue.", "Tu dois terminer avec la sensation que tu pourrais encore courir 1 à 2 km.", "Marche 5 minutes après la séance."]}, "strength_block": "Semaines 1 et 2 — Apprentissage technique"}, {"week": 3, "dates": "10 au 16 août 2026", "goal": "Allonge progressivement le temps d’effort soutenu.", "easy": {"title": "Course facile — 5,5 km", "steps": ["Échauffement : 8 à 10 minutes très faciles.", "Cours 5,5 km à une allure où ta respiration reste calme.", "Concentre-toi sur une posture droite et des épaules relâchées.", "Termine par 5 minutes de marche."]}, "interval": {"title": "Fractionné — environ 7 à 8 km", "steps": ["Échauffement : 2 km très faciles.", "Mobilité dynamique : 5 minutes.", "Fais 3 accélérations de 20 secondes, sans sprinter.", "Bloc principal : 6 × 3 minutes soutenues, avec 2 minutes de footing lent.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue — 7 km", "steps": ["Pars lentement pendant les 2 premiers kilomètres.", "Trouve ensuite une allure régulière et confortable.", "Bois quelques gorgées avant de partir s’il fait chaud.", "Termine sans accélération finale."]}, "strength_block": "Semaines 3 et 4 — Stabilité unilatérale"}, {"week": 4, "dates": "17 au 23 août 2026", "goal": "Récupère tout en gardant de la régularité.", "easy": {"title": "Course facile — 5 km", "steps": ["Cours très facilement dès le départ.", "Garde un effort de 3 à 4 sur 10.", "Ne surveille pas ta vitesse : la priorité est la récupération.", "Marche 5 minutes en fin de séance."]}, "interval": {"title": "Fractionné allégé — environ 6 km", "steps": ["Échauffement : 2 km très faciles.", "Fais 3 accélérations de 15 secondes.", "Bloc principal : 5 × 2 minutes soutenues, avec 2 minutes de footing lent.", "Reste en aisance relative et arrête-toi si tes jambes sont lourdes.", "Retour au calme : 1,5 km très facile."]}, "long": {"title": "Sortie longue allégée — 6 km", "steps": ["Cours à une allure très facile du début à la fin.", "Évite les côtes et les changements de rythme.", "Cette séance doit te laisser plus frais ou fraîche qu’au départ.", "Ajoute 5 à 10 minutes de marche tranquille après la course."]}, "strength_block": "Semaines 3 et 4 — Stabilité unilatérale"}, {"week": 5, "dates": "24 au 30 août 2026", "goal": "Reprends la progression avec des efforts plus longs.", "easy": {"title": "Course facile — 6 km", "steps": ["Commence par 10 minutes très faciles.", "Cours ensuite à une allure régulière de conversation.", "Sur le dernier kilomètre, reste relâché(e) et n’accélère pas.", "Retour au calme : 5 minutes de marche."]}, "interval": {"title": "Fractionné — environ 7,5 à 8,5 km", "steps": ["Échauffement : 2 km très faciles.", "Mobilité et éducatifs : 5 minutes.", "Fais 3 accélérations progressives de 20 secondes.", "Bloc principal : 5 × 4 minutes soutenues, avec 2 minutes de footing lent.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue — 8 km", "steps": ["Cours les 6 premiers kilomètres très facilement.", "Sur les 2 derniers kilomètres, conserve la même allure ou accélère très légèrement si tu te sens bien.", "Teste une tenue et des chaussures que tu pourrais utiliser le jour de la course.", "Hydrate-toi après la séance."]}, "strength_block": "Semaines 5 et 6 — Renforcement et puissance contrôlée"}, {"week": 6, "dates": "31 août au 6 septembre 2026", "goal": "Développe ton endurance sans courir à l’échec.", "easy": {"title": "Course facile — 6 km", "steps": ["Échauffement progressif sur le premier kilomètre.", "Cours les 5 kilomètres suivants à une allure facile et stable.", "Vérifie régulièrement que tes épaules et tes mains restent détendues.", "Marche 5 minutes après la course."]}, "interval": {"title": "Fractionné — environ 8 à 9 km", "steps": ["Échauffement : 2 km très faciles.", "Ajoute 5 minutes de mobilité dynamique.", "Bloc principal : 6 × 4 minutes soutenues, avec 1 minute 30 de footing lent.", "Garde une allure identique sur les six répétitions.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue — 9 km", "steps": ["Pars lentement pendant 15 minutes.", "Maintiens ensuite une allure confortable et régulière.", "Prends quelques gorgées d’eau à mi-parcours si nécessaire.", "Termine avec encore un peu de réserve."]}, "strength_block": "Semaines 5 et 6 — Renforcement et puissance contrôlée"}, {"week": 7, "dates": "7 au 13 septembre 2026", "goal": "Travaille ta capacité à tenir un effort soutenu.", "easy": {"title": "Course facile — 6,5 km", "steps": ["Cours les 2 premiers kilomètres très facilement.", "Stabilise ensuite ton allure de conversation.", "Surveille ta respiration : elle doit rester maîtrisée.", "Retour au calme : 5 minutes de marche."]}, "interval": {"title": "Fractionné — environ 8,5 à 9,5 km", "steps": ["Échauffement : 2 km très faciles.", "Mobilité dynamique : 5 minutes.", "Fais 3 accélérations progressives de 20 secondes.", "Bloc principal : 5 × 5 minutes soutenues, avec 2 minutes de footing lent.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue — 10 km", "steps": ["Cours les 7 premiers kilomètres à une allure très confortable.", "Sur les 3 derniers, reste régulier ou régulière.", "Teste ton petit-déjeuner ou ta collation d’avant-course.", "Note ensuite ton énergie, ta respiration et les éventuelles gênes."]}, "strength_block": "Semaines 7 et 8 — Endurance musculaire"}, {"week": 8, "dates": "14 au 20 septembre 2026", "goal": "Assimile le travail des semaines précédentes.", "easy": {"title": "Course facile — 5,5 km", "steps": ["Reste très facile du début à la fin.", "Cours uniquement à l’allure de conversation.", "Évite tout objectif de vitesse.", "Termine par 5 à 10 minutes de marche."]}, "interval": {"title": "Fractionné allégé — environ 7 km", "steps": ["Échauffement : 2 km très faciles.", "Fais 3 accélérations progressives de 15 secondes.", "Bloc principal : 5 × 3 minutes soutenues, avec 2 minutes de footing lent.", "L’effort doit rester propre et contrôlé.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue allégée — 8 km", "steps": ["Cours à une allure très facile.", "Choisis un parcours plat et régulier.", "Ne transforme pas la séance en test de forme.", "Hydrate-toi et dors suffisamment après la séance."]}, "strength_block": "Semaines 7 et 8 — Endurance musculaire"}, {"week": 9, "dates": "21 au 27 septembre 2026", "goal": "Approche l’effort spécifique d’un 15 km.", "easy": {"title": "Course facile — 7 km", "steps": ["Cours les 2 premiers kilomètres très facilement.", "Maintiens ensuite une allure régulière de conversation.", "Sur le dernier kilomètre, reste fluide sans accélérer.", "Retour au calme : 5 minutes de marche."]}, "interval": {"title": "Seuil — environ 9 à 10 km", "steps": ["Échauffement : 2,5 km très faciles.", "Mobilité dynamique : 5 minutes.", "Fais 3 accélérations de 20 secondes.", "Bloc principal : 4 × 8 minutes à une allure soutenue mais maîtrisée, avec 2 minutes de footing lent.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue — 11 km", "steps": ["Cours les 8 premiers kilomètres très facilement.", "Sur les 3 derniers kilomètres, rapproche-toi légèrement de ton allure envisagée pour le 15 km.", "Teste ton hydratation et ton équipement.", "Ne finis pas épuisé(e)."]}, "strength_block": "Semaines 9 et 10 — Force utile pour la course"}, {"week": 10, "dates": "28 septembre au 4 octobre 2026", "goal": "Atteins ton pic de volume tout en gardant du contrôle.", "easy": {"title": "Course facile — 7 km", "steps": ["Cours à une allure facile pendant toute la séance.", "Garde le premier kilomètre particulièrement lent.", "Relâche régulièrement tes épaules et tes bras.", "Termine par 5 minutes de marche."]}, "interval": {"title": "Seuil long — environ 9 à 10 km", "steps": ["Échauffement : 2,5 km très faciles.", "Ajoute 5 minutes de mobilité et 3 accélérations de 20 secondes.", "Bloc principal : 3 × 10 minutes soutenues, avec 3 minutes de footing lent.", "Cours à une allure que tu pourrais tenir environ une heure, sans sprinter.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue — 13 km", "steps": ["Cours les 9 premiers kilomètres très facilement.", "Sur les 4 derniers, adopte une allure régulière proche de celle prévue le jour de la course, sans forcer.", "Utilise ta tenue et ton ravitaillement prévus pour la course.", "Cette séance est un entraînement, pas une course."]}, "strength_block": "Semaines 9 et 10 — Force utile pour la course"}, {"week": 11, "dates": "5 au 11 octobre 2026", "goal": "Réduis la fatigue tout en gardant de bonnes sensations.", "easy": {"title": "Course facile — 6 km", "steps": ["Cours à une allure très confortable.", "Ajoute 4 accélérations détendues de 15 secondes sur la deuxième moitié.", "Récupère au moins 45 secondes en footing lent entre les accélérations.", "Retour au calme : 5 minutes de marche."]}, "interval": {"title": "Fractionné d’entretien — environ 7,5 à 8 km", "steps": ["Échauffement : 2 km très faciles.", "Fais 3 accélérations progressives de 20 secondes.", "Bloc principal : 4 × 5 minutes soutenues, avec 2 minutes de footing lent.", "Reste en contrôle et ne cherche pas de record.", "Retour au calme : 1,5 à 2 km très faciles."]}, "long": {"title": "Sortie longue allégée — 9 km", "steps": ["Cours très facilement pendant 7 km.", "Sur les 2 derniers kilomètres, adopte brièvement ton allure de course si tu te sens bien.", "Arrête l’accélération si tes jambes semblent lourdes.", "Termine en ayant encore de l’énergie."]}, "strength_block": "Semaines 11 et 12 — Entretien avant la course"}, {"week": 12, "dates": "12 au 18 octobre 2026", "goal": "Arrive frais ou fraîche sur la ligne de départ.", "easy": {"title": "Course facile — 5 km", "steps": ["Cours 5 km très facilement.", "Ajoute 3 accélérations de 15 secondes au milieu de la séance.", "Récupère complètement en footing lent entre chaque accélération.", "Tu dois terminer avec des jambes légères."]}, "interval": {"title": "Activation légère — 5 km au total", "steps": ["Cours 2 km très facilement.", "Fais 4 × 1 minute à une allure vive mais confortable, avec 1 minute de footing lent.", "Complète ensuite la séance en footing très facile jusqu’à atteindre 5 km.", "Ne cherche aucune fatigue : cette séance sert uniquement à réveiller les jambes."]}, "long": {"title": "Course — 15 km", "steps": ["Échauffe-toi avec 8 à 10 minutes de marche et de footing très léger.", "Pars plus lentement que ton allure cible pendant les 2 premiers kilomètres.", "Stabilise ensuite ton allure jusqu’au 10e kilomètre.", "Après le 10e kilomètre, accélère légèrement uniquement si tu te sens bien.", "Marche quelques minutes après l’arrivée et hydrate-toi progressivement."]}, "strength_block": "Semaines 11 et 12 — Entretien avant la course"}];
+const strength = {"Semaines 1 et 2 — Apprentissage technique": {"A": [["Hip thrust", "3 × 12 à 15"], ["Squat gobelet", "3 × 10 à 12"], ["Fentes arrière alternées", "3 × 10 par jambe"], ["Abduction de hanche avec élastique", "3 × 15 par côté"], ["Élévations de mollets", "3 × 15 à 20"]], "B": [["Planche sur les avant-bras", "3 × 20 à 30 s"], ["Bird-dog", "3 × 10 par côté"], ["Rowing avec élastique ou haltères", "3 × 12 à 15"], ["Soulevé de terre roumain léger", "3 × 10 à 12"], ["Dead bug", "3 × 10 par côté"]]}, "Semaines 3 et 4 — Stabilité unilatérale": {"A": [["Bulgarian split squat", "3 × 8 à 10 par jambe"], ["Pont fessier unilatéral", "3 × 10 à 12 par jambe"], ["Step-up sur banc ou marche", "3 × 10 par jambe"], ["Marche latérale avec élastique", "3 × 12 pas par côté"], ["Leg curl au ballon ou sur machine", "3 × 12 à 15"]], "B": [["Planche latérale", "3 × 20 à 30 s par côté"], ["Pompes inclinées sur banc", "3 × 8 à 12"], ["Rowing unilatéral", "3 × 10 à 12 par bras"], ["Pallof press avec élastique", "3 × 12 par côté"], ["Farmer walk", "3 × 30 à 45 s"]]}, "Semaines 5 et 6 — Renforcement et puissance contrôlée": {"A": [["Hip thrust avec pause de 2 secondes", "3 à 4 × 8 à 12"], ["Soulevé de terre roumain", "3 à 4 × 8 à 10"], ["Fentes marchées", "3 à 4 × 10 par jambe"], ["Kick-back à l’élastique ou à la poulie", "3 à 4 × 12 à 15 par jambe"], ["Frog pumps", "3 à 4 × 20"]], "B": [["Squat avec haltère ou kettlebell", "3 × 10 à 12"], ["Développé épaules avec haltères", "3 × 10 à 12"], ["Tirage horizontal", "3 × 10 à 12"], ["Planche avec touches d’épaules", "3 × 10 par côté"], ["Mountain climbers lents", "3 × 20 à 30 s"]]}, "Semaines 7 et 8 — Endurance musculaire": {"A": [["Squat sumo", "3 tours × 15"], ["Fentes latérales", "3 tours × 10 par côté"], ["Step-up avec montée de genou", "3 tours × 10 par jambe"], ["Pont fessier avec élastique", "3 tours × 20"], ["Chaise contre un mur", "3 tours × 30 à 45 s"]], "B": [["Dead bug", "3 tours × 12 par côté"], ["Planche latérale avec rotation", "3 tours × 8 par côté"], ["Rowing avec élastique", "3 tours × 15"], ["Superman alterné", "3 tours × 12 par côté"], ["Carry unilatéral", "3 tours × 30 s par côté"]]}, "Semaines 9 et 10 — Force utile pour la course": {"A": [["Hip thrust lourd", "3 × 6 à 8"], ["Squat gobelet lourd", "3 × 8 à 10"], ["Soulevé de terre sur une jambe", "3 × 8 à 10 par jambe"], ["Fentes arrière avec charge", "3 × 8 à 10 par jambe"], ["Élévations de mollets sur une jambe", "3 × 12 par jambe"]], "B": [["Pallof press en position fente", "3 × 10 par côté"], ["Planche avec déplacement latéral", "3 × 20 à 30 s"], ["Rowing unilatéral", "3 × 10 par bras"], ["Squat vers développé épaules léger", "3 × 10 à 12"], ["Bird-dog avec pause", "3 × 10 par côté"]]}, "Semaines 11 et 12 — Entretien avant la course": {"A": [["Pont fessier", "2 × 15"], ["Squat au poids du corps", "2 × 12"], ["Fentes arrière sans charge", "2 × 8 par jambe"], ["Marche latérale avec élastique", "2 × 10 pas par côté"], ["Élévations de mollets", "2 × 15"]], "B": [["Dead bug", "2 × 8 par côté"], ["Bird-dog", "2 × 8 par côté"], ["Planche", "2 × 20 à 30 s"], ["Planche latérale", "2 × 15 à 20 s par côté"], ["Mobilité des hanches et des chevilles", "5 min"]]}};
+const STORAGE_KEY = "versailles15kDetailedV3";
+let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } })();
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateProgress(); }
+function sessionId(w,k){ return `w${w}-${k}`; }
+function esc(t){ return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c])); }
+
+function strengthSteps(block, type){
+  return strength[block][type].map(x => `<div class="exercise"><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></div>`).join("");
+}
+
+function makeDay(w,key,day,title,steps,extra="",full=false){
+  const id=sessionId(w.week,key), done=!!state[id]?.done, note=state[id]?.note||"";
+  return `<article class="day-card ${done?"done":""} ${full?"full":""}" data-session="${id}">
+    <div class="day-title">
+      <label><input type="checkbox" ${done?"checked":""}><span>${day} — ${esc(title)}</span></label>
+    </div>
+    ${steps ? `<ol class="steps">${steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+    ${extra}
+    <textarea class="notes" placeholder="Notes : durée, allure, charges, sensations…">${esc(note)}</textarea>
+  </article>`;
+}
+
+function render(){
+  const root=document.getElementById("planningTab");
+  root.innerHTML="";
+  weeks.forEach(w=>{
+    const aWarm = [
+      "Échauffement : 5 à 8 minutes de marche rapide ou de vélo léger.",
+      "Mobilité : 10 squats sans charge, 10 ponts fessiers et 10 rotations de hanches par côté.",
+      "Réalise les exercices ci-dessous avec 60 à 90 secondes de récupération.",
+      "Termine par 5 minutes de retour au calme et d’étirements légers."
+    ];
+    const bWarm = [
+      "Échauffement : 5 à 8 minutes de marche active ou de vélo léger.",
+      "Mobilité : rotations d’épaules, bird-dog lent et 10 squats sans charge.",
+      "Réalise les exercices ci-dessous sans aller jusqu’à l’échec.",
+      "Termine par 5 minutes de respiration calme et de mobilité."
+    ];
+    const recoverySteps = [
+      "Choisis entre repos complet et 30 à 40 minutes de marche active.",
+      "Si tu marches, reste à une allure facile.",
+      "Ajoute 5 à 10 minutes de mobilité des hanches, chevilles et mollets.",
+      "Priorise l’hydratation et le sommeil."
+    ];
+    const restSteps = [
+      "Ne programme pas d’entraînement intense.",
+      "Une marche très douce est possible si elle t’aide à récupérer.",
+      "Prépare la semaine suivante et vérifie l’état de tes chaussures.",
+      "Note toute douleur ou fatigue inhabituelle."
+    ];
+    const card=document.createElement("article");
+    card.className="week-card";
+    card.dataset.week=w.week;
+    card.innerHTML=`
+      <div class="week-head">
+        <div><h2>Semaine ${w.week}</h2><small>${esc(w.dates)}</small><div class="week-goal">${esc(w.goal)}</div></div>
+        <span class="badge">${esc(w.strength_block)}</span>
+      </div>
+      <div class="days">
+        ${makeDay(w,"strengthA","Lundi","Renforcement A — bas du corps et fessiers",aWarm,`<div class="exercise-list">${strengthSteps(w.strength_block,"A")}</div>`,true)}
+        ${makeDay(w,"easy","Mardi",w.easy.title,w.easy.steps)}
+        ${makeDay(w,"recovery","Mercredi","Récupération",recoverySteps)}
+        ${makeDay(w,"interval","Jeudi",w.interval.title,w.interval.steps,"",true)}
+        ${makeDay(w,"strengthB","Vendredi","Renforcement B — gainage et corps entier",bWarm,`<div class="exercise-list">${strengthSteps(w.strength_block,"B")}</div>`,true)}
+        ${makeDay(w,"long","Samedi",w.long.title,w.long.steps)}
+        ${makeDay(w,"rest","Dimanche","Repos complet",restSteps)}
+      </div>`;
+    root.appendChild(card);
+  });
+  bind();
+  markCurrent();
+}
+
+function bind(){
+  document.querySelectorAll(".day-card").forEach(el=>{
+    const id=el.dataset.session, cb=el.querySelector('input[type="checkbox"]'), ta=el.querySelector("textarea");
+    cb.addEventListener("change",()=>{ state[id]=state[id]||{}; state[id].done=cb.checked; el.classList.toggle("done",cb.checked); save(); });
+    ta.addEventListener("input",()=>{ state[id]=state[id]||{}; state[id].note=ta.value; save(); });
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const ids=[];
+  weeks.forEach(w=>["strengthA","easy","recovery","interval","strengthB","long","rest"].forEach(k=>ids.push(sessionId(w.week,k))));
+  const done=ids.filter(id=>state[id]?.done).length;
+  const pct=Math.round(done/ids.length*100);
+  document.getElementById("doneSessions").textContent=done;
+  document.getElementById("progressPct").textContent=pct+" %";
+  document.getElementById("progressFill").style.width=pct+"%";
+}
+
+function currentWeek(){
+  const starts=["2026-07-27","2026-08-03","2026-08-10","2026-08-17","2026-08-24","2026-08-31","2026-09-07","2026-09-14","2026-09-21","2026-09-28","2026-10-05","2026-10-12"].map(d=>new Date(d+"T00:00:00"));
+  const today=new Date();
+  for(let i=0;i<starts.length;i++){
+    const end=i<11?new Date(starts[i+1].getTime()-1):new Date("2026-10-18T23:59:59");
+    if(today>=starts[i]&&today<=end)return i+1;
+  }
+  return null;
+}
+function markCurrent(){ const n=currentWeek(); document.querySelectorAll(".week-card").forEach(c=>c.classList.toggle("current",Number(c.dataset.week)===n)); }
+function filterWeek(v){ document.querySelectorAll(".week-card").forEach(c=>c.classList.toggle("hidden",v!=="all"&&c.dataset.week!==v)); }
+
+function filterExercises(){
+  const q = document.getElementById("exerciseSearch").value.trim().toLowerCase();
+  const cat = document.getElementById("exerciseCategory").value.toLowerCase();
+  document.querySelectorAll(".exercise-card").forEach(card => {
+    const name = card.dataset.name;
+    const category = card.dataset.category;
+    const matchQ = !q || name.includes(q);
+    const matchCat = cat === "all" || category.includes(cat);
+    card.classList.toggle("hidden", !(matchQ && matchCat));
+  });
+}
+
+const filter=document.getElementById("weekFilter");
+weeks.forEach(w=>{ const o=document.createElement("option");o.value=w.week;o.textContent=`Semaine ${w.week} — ${w.dates}`;filter.appendChild(o);});
+filter.addEventListener("change",e=>filterWeek(e.target.value));
+
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+  document.getElementById("planningTab").classList.toggle("hidden",b.dataset.tab!=="planning");
+  document.getElementById("exercisesTab").classList.toggle("hidden",b.dataset.tab!=="exercises");
+  document.getElementById("guidanceTab").classList.toggle("hidden",b.dataset.tab!=="guidance");
+}));
+
+document.getElementById("todayBtn").addEventListener("click",()=>{
+  const n=currentWeek(); if(!n){alert("La date actuelle ne se trouve pas dans la période du programme.");return;}
+  filter.value=n;filterWeek(String(n));document.querySelector(`.week-card[data-week="${n}"]`)?.scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("printBtn").addEventListener("click",()=>window.print());
+document.getElementById("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="progression_versailles_15km_detaillee.json";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(confirm("Supprimer toutes les cases cochées et toutes les notes ?")){
+    state={};localStorage.removeItem(STORAGE_KEY);render();
+  }
+});
+
+document.getElementById("exerciseSearch").addEventListener("input", filterExercises);
+document.getElementById("exerciseCategory").addEventListener("change", filterExercises);
+
+render();
+</script>
+</body>
+</html>
